@@ -1,0 +1,823 @@
+<meta charset="utf-8">
+<title>L & N</title>
+<style>
+@font-face { font-family:'Scrap'; src:local('Comic Sans MS'),local('Chalkboard SE'),local('Chalkboard'),local('Marker Felt'); }
+:root {
+  --kraft:#c9b99a;--kraft-dark:#b5a484;--paper:#faf6ed;--paper-lines:#e0dcd3;
+  --ink:#3a3226;--pencil:#6b5e4f;--pink-tape:#e8a0b4;--blue-tape:#7eb8c9;
+  --yellow-tape:#f0d56e;--green-tape:#8dbf7e;--coral:#d4645c;--lilac:#b49fcc;
+  --mint:#89c9a3;--peach:#f0c4a0;--sky:#a3c8e0;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Scrap','Comic Sans MS','Chalkboard SE',cursive;background:var(--kraft);color:var(--ink);min-height:100vh;
+  background-image:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(0,0,0,.02) 40px,rgba(0,0,0,.02) 41px),
+  radial-gradient(ellipse at 20% 50%,rgba(180,164,132,.4) 0%,transparent 70%),
+  radial-gradient(ellipse at 80% 20%,rgba(200,185,150,.3) 0%,transparent 60%)}
+
+/* TOP BAR */
+.top-bar{background:var(--paper);border-bottom:3px dashed var(--kraft-dark);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:90;box-shadow:0 3px 0 rgba(0,0,0,.05)}
+.couple-name{font-size:1.4rem;color:var(--ink)}.couple-name .amp{color:var(--coral);font-size:1.2rem;display:inline-block;transform:rotate(-8deg);margin:0 3px}
+.user-toggle{display:flex;border:2px solid var(--ink);border-radius:20px;overflow:hidden}
+.user-toggle button{border:none;padding:5px 14px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;background:transparent;color:var(--pencil);transition:all .2s}
+.user-toggle button.active-leyla{background:var(--pink-tape);color:#fff}
+.user-toggle button.active-nilesh{background:var(--blue-tape);color:#fff}
+
+.page{max-width:840px;margin:0 auto;padding:0 14px 80px}
+
+/* COLLAPSIBLE SECTIONS */
+.tile{margin-bottom:4px}
+.tile-header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--paper);border:2px solid var(--ink);border-radius:4px 4px 0 0;cursor:pointer;user-select:none;position:relative}
+.tile-header.collapsed{border-radius:4px}
+.tile-header .tile-title{flex:1;font-size:1.05rem;font-weight:700;color:var(--ink)}
+.tile-header .tile-hl{position:absolute;bottom:0;left:0;right:0;height:4px;opacity:.5}
+.tile-arrow{font-size:.85rem;color:var(--pencil);transition:transform .2s;font-weight:700}
+.tile-header.collapsed .tile-arrow{transform:rotate(-90deg)}
+.tile-move{display:flex;flex-direction:column;gap:0;margin-left:4px}
+.tile-move button{background:none;border:none;font-size:.7rem;cursor:pointer;color:var(--pencil);padding:0 4px;font-family:inherit;line-height:1}
+.tile-move button:hover{color:var(--ink)}
+.tile-body{background:var(--paper);border:2px solid var(--ink);border-top:none;border-radius:0 0 4px 4px;padding:16px;box-shadow:3px 3px 0 rgba(0,0,0,.06)}
+.tile-body.hidden{display:none}
+
+/* WASHI between tiles */
+.washi{height:14px;margin:2px 0;opacity:.4;border-radius:1px}
+.washi-pink{background:repeating-linear-gradient(45deg,var(--pink-tape),var(--pink-tape) 5px,rgba(255,255,255,.3) 5px,rgba(255,255,255,.3) 10px)}
+.washi-blue{background:repeating-linear-gradient(-45deg,var(--blue-tape),var(--blue-tape) 5px,rgba(255,255,255,.3) 5px,rgba(255,255,255,.3) 10px)}
+.washi-yellow{background:repeating-linear-gradient(45deg,var(--yellow-tape),var(--yellow-tape) 5px,rgba(255,255,255,.3) 5px,rgba(255,255,255,.3) 10px)}
+.washi-green{background:repeating-linear-gradient(-45deg,var(--green-tape),var(--green-tape) 5px,rgba(255,255,255,.3) 5px,rgba(255,255,255,.3) 10px)}
+.washi-lilac{background:repeating-linear-gradient(45deg,var(--lilac),var(--lilac) 5px,rgba(255,255,255,.3) 5px,rgba(255,255,255,.3) 10px)}
+
+/* COMMON */
+.paper{background:var(--paper);border-radius:2px;padding:14px 16px;margin-bottom:8px;box-shadow:2px 2px 0 rgba(0,0,0,.07),0 0 0 1px rgba(0,0,0,.04);position:relative}
+.paper.tape-pink::before,.paper.tape-blue::before,.paper.tape-yellow::before,.paper.tape-green::before{content:'';position:absolute;width:44px;height:14px;top:-7px;border-radius:2px;opacity:.8}
+.paper.tape-pink::before{background:var(--pink-tape);left:18px;transform:rotate(-2deg)}
+.paper.tape-blue::before{background:var(--blue-tape);left:26px;transform:rotate(1deg)}
+.paper.tape-yellow::before{background:var(--yellow-tape);left:14px;transform:rotate(-1deg)}
+.paper.tape-green::before{background:var(--green-tape);left:22px;transform:rotate(2deg)}
+
+h3{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--pencil);margin-bottom:6px}
+
+.add-btn{border:2px dashed var(--pencil);background:transparent;color:var(--pencil);padding:4px 12px;border-radius:4px;font-size:.74rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.add-btn:hover{background:var(--yellow-tape);border-color:var(--yellow-tape);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border:2px solid var(--ink);border-radius:4px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;background:var(--yellow-tape);color:var(--ink);transition:all .15s}
+.btn:hover{transform:rotate(-1deg) scale(1.02)}
+.btn-secondary{background:var(--paper)}
+.btn-small{padding:4px 10px;font-size:.72rem}
+.btn-danger{background:transparent;color:var(--coral);border:2px dashed var(--coral);padding:3px 8px;font-size:.7rem;border-radius:4px;cursor:pointer;font-family:inherit}
+.btn-pink{background:var(--pink-tape);color:#fff;border-color:var(--pink-tape)}
+.btn-blue{background:var(--blue-tape);color:#fff;border-color:var(--blue-tape)}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;align-items:start}
+@media(max-width:600px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* HERO */
+.hero{text-align:center;padding:20px 16px 6px}
+.hero .date-display{font-size:.95rem;color:var(--pencil);margin-bottom:12px}
+.thinking-btn{display:inline-flex;align-items:center;gap:6px;background:var(--pink-tape);color:#fff;border:3px solid var(--ink);padding:12px 26px;border-radius:36px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink);transition:transform .15s}
+.thinking-btn:hover{transform:rotate(-2deg) scale(1.03)}
+.thinking-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.thinking-btn.sent{background:var(--green-tape)}
+
+.ping-toast{position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:4px;font-size:.85rem;opacity:0;transition:all .3s;z-index:100;pointer-events:none;font-family:inherit}
+.ping-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MOOD + ACTIVITY */
+.status-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:500px){.status-row{grid-template-columns:1fr}}
+.status-card{background:var(--paper);padding:14px;text-align:center;box-shadow:2px 3px 0 rgba(0,0,0,.08);position:relative}
+.status-card::before{content:'';position:absolute;width:40px;height:14px;top:-7px;border-radius:2px;opacity:.8}
+.status-card.leyla-card{transform:rotate(-.4deg)}.status-card.leyla-card::before{background:var(--pink-tape);left:16px;transform:rotate(3deg)}
+.status-card.nilesh-card{transform:rotate(.3deg)}.status-card.nilesh-card::before{background:var(--blue-tape);right:16px;left:auto;transform:rotate(-2deg)}
+.person-label{font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.status-card.leyla-card .person-label{color:var(--coral)}
+.status-card.nilesh-card .person-label{color:var(--blue-tape)}
+.mood-emoji-row{display:flex;justify-content:center;gap:3px;flex-wrap:wrap;margin-bottom:4px}
+.mood-emoji-btn{width:30px;height:30px;border-radius:50%;border:2px dashed transparent;background:rgba(0,0,0,.04);font-size:1rem;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.mood-emoji-btn:hover{border-color:var(--yellow-tape);transform:scale(1.12) rotate(-5deg)}
+.mood-emoji-btn.selected{border:2px solid var(--ink);background:var(--yellow-tape);transform:scale(1.15) rotate(5deg)}
+.mood-display{font-size:1.6rem;margin:4px 0 2px}
+.mood-label{font-size:.72rem;color:var(--pencil)}
+.activity-row{display:flex;justify-content:center;gap:3px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px dashed var(--paper-lines)}
+.activity-btn{width:28px;height:28px;border-radius:4px;border:1px solid transparent;background:rgba(0,0,0,.03);font-size:.85rem;cursor:pointer;transition:all .12s;display:flex;align-items:center;justify-content:center}
+.activity-btn:hover{border-color:var(--lilac)}
+.activity-btn.selected{border:2px solid var(--ink);background:var(--lilac);transform:scale(1.1)}
+.activity-display{font-size:1.2rem;margin-top:4px}
+
+/* CHECKIN */
+.checkin-card{background:var(--paper);border:2px solid var(--ink);border-radius:2px;padding:16px;text-align:center;position:relative;box-shadow:3px 3px 0 rgba(0,0,0,.1);margin-top:12px}
+.checkin-card::before{content:'📮';position:absolute;top:-12px;right:12px;font-size:1.2rem}
+.checkin-card .prompt-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--lilac);font-weight:700;margin-bottom:6px}
+.checkin-card .prompt-text{font-size:.92rem;font-style:italic;color:var(--ink);line-height:1.4}
+.checkin-card button{margin-top:8px;border:2px dashed var(--lilac);background:transparent;color:var(--lilac);padding:3px 12px;border-radius:4px;font-size:.72rem;cursor:pointer;font-weight:700;font-family:inherit}
+
+/* LOVE LANG */
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.lang-grid{grid-template-columns:1fr}}
+.lang-card{background:var(--paper);padding:12px;box-shadow:2px 2px 0 rgba(0,0,0,.06);border-radius:2px}
+.lang-card.leyla-card{border-top:3px solid var(--pink-tape)}
+.lang-card.nilesh-card{border-top:3px solid var(--blue-tape)}
+.lang-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.lang-pill{padding:3px 10px;border-radius:12px;font-size:.72rem;font-weight:700;border:1px solid rgba(0,0,0,.1)}
+.lang-pill.excites{background:var(--green-tape);color:var(--ink)}
+.lang-pill.burns{background:var(--coral);color:#fff}
+.lang-pill .remove-pill{margin-left:4px;cursor:pointer;opacity:.6}
+.lang-pill .remove-pill:hover{opacity:1}
+.lang-add-row{display:flex;gap:4px;margin-top:6px}
+.lang-add-row input{flex:1;border:1px dashed var(--pencil);background:transparent;padding:4px 8px;font-family:inherit;font-size:.78rem;border-radius:4px;color:var(--ink)}
+.lang-add-row button{border:none;background:var(--pencil);color:var(--paper);width:24px;height:24px;border-radius:4px;cursor:pointer;font-family:inherit;font-weight:700;font-size:.8rem}
+
+/* CALENDAR */
+.cal-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal-controls button{background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:3px 8px;cursor:pointer;font-size:.8rem;color:var(--ink);font-family:inherit;font-weight:700;box-shadow:2px 2px 0 rgba(0,0,0,.1)}
+.cal-month-title{font-size:1.05rem;font-weight:700}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-day-header{text-align:center;font-size:.65rem;font-weight:700;text-transform:uppercase;color:var(--pencil);padding:3px 0}
+.cal-day{background:var(--paper);border:1px solid rgba(0,0,0,.08);border-radius:2px;min-height:52px;padding:2px;cursor:pointer;transition:all .12s;position:relative}
+@media(max-width:500px){.cal-day{min-height:40px}}
+.cal-day:hover{background:var(--yellow-tape);transform:scale(1.03)}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-day.empty:hover{transform:none;background:transparent}
+.cal-day.today{border:2px solid var(--coral)}
+.cal-day .day-num{font-size:.68rem;font-weight:700;padding:1px 2px}
+.cal-day .cal-dots{display:flex;flex-wrap:wrap;gap:1px;padding:0 1px}
+.cal-slot{font-size:.48rem;padding:1px 2px;border-radius:2px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cal-slot.leyla{background:var(--pink-tape)}
+.cal-slot.nilesh{background:var(--blue-tape)}
+.cal-slot.event{background:var(--coral)}.cal-slot.busy{background:var(--pencil)}
+.avail-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin:1px}
+.avail-dot.leyla{background:var(--pink-tape)}.avail-dot.nilesh{background:var(--blue-tape)}.avail-dot.overlap{background:var(--coral);box-shadow:0 0 0 2px var(--yellow-tape)}
+.cal-legend{display:flex;gap:12px;justify-content:center;margin-top:8px;font-size:.7rem;color:var(--pencil)}
+.cal-legend span{display:flex;align-items:center;gap:3px}
+
+/* NOTES */
+.note-item{background:var(--paper);padding:12px 14px;margin-bottom:8px;box-shadow:2px 2px 0 rgba(0,0,0,.06)}
+.note-item.from-leyla{border-left:3px solid var(--pink-tape);transform:rotate(-.2deg)}
+.note-item.from-nilesh{border-left:3px solid var(--blue-tape);transform:rotate(.2deg)}
+.note-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.note-from{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.note-from.leyla{color:var(--coral)}.note-from.nilesh{color:var(--blue-tape)}
+.note-time{font-size:.66rem;color:var(--pencil)}
+.note-text{font-size:.85rem;line-height:1.45}
+.note-delete{background:none;border:none;color:var(--pencil);cursor:pointer;font-size:.68rem;opacity:.4;font-family:inherit}
+.note-delete:hover{opacity:1;color:var(--coral)}
+.empty-state{text-align:center;padding:18px 12px;color:var(--pencil);font-size:.82rem}
+.empty-state .empty-icon{font-size:1.5rem;margin-bottom:3px}
+
+/* CHAT */
+.chat-box{background:var(--paper);border:2px solid var(--ink);border-radius:4px;box-shadow:3px 3px 0 rgba(0,0,0,.1);overflow:hidden}
+.chat-header{background:var(--lilac);color:#fff;padding:10px 14px;font-weight:700;font-size:.85rem}
+.chat-messages{padding:12px;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.chat-bubble{max-width:85%;padding:8px 12px;border-radius:10px;font-size:.82rem;line-height:1.4}
+.chat-bubble.bot{background:var(--lilac);color:#fff;align-self:flex-start;border-bottom-left-radius:3px}
+.chat-bubble.user{background:var(--yellow-tape);color:var(--ink);align-self:flex-end;border-bottom-right-radius:3px}
+.chat-input-row{display:flex;border-top:2px solid var(--ink)}
+.chat-input-row input{flex:1;border:none;padding:10px 12px;font-family:inherit;font-size:.82rem;background:var(--paper);color:var(--ink)}
+.chat-input-row button{border:none;background:var(--lilac);color:#fff;padding:10px 14px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.82rem}
+.chat-options{display:flex;flex-wrap:wrap;gap:5px;padding:3px 0;align-self:flex-start}
+.chat-option-btn{border:2px solid var(--lilac);background:transparent;color:var(--ink);padding:4px 10px;border-radius:14px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .12s}
+.chat-option-btn:hover{background:var(--lilac);color:#fff}
+
+.reflection-item{background:var(--paper);padding:12px 14px;margin-bottom:8px;box-shadow:2px 2px 0 rgba(0,0,0,.06);border-left:3px solid var(--lilac)}
+.reflection-item.from-leyla{border-left-color:var(--pink-tape)}
+.reflection-item.from-nilesh{border-left-color:var(--blue-tape)}
+.reflection-lens{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--lilac);margin-bottom:3px}
+.reflection-heart{background:none;border:2px dashed var(--pink-tape);border-radius:16px;padding:3px 12px;font-size:.78rem;cursor:pointer;font-family:inherit;margin-top:6px;transition:all .12s}
+.reflection-heart:hover{background:var(--pink-tape);color:#fff;border-style:solid}
+.reflection-heart.liked{background:var(--pink-tape);color:#fff;border-style:solid;cursor:default}
+
+/* EVENTS SEARCH */
+.events-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:500px){.events-grid{grid-template-columns:1fr}}
+.event-search-btn{background:var(--paper);border:2px solid var(--ink);border-radius:4px;padding:12px;cursor:pointer;font-family:inherit;text-align:left;box-shadow:2px 2px 0 rgba(0,0,0,.08);transition:all .12s}
+.event-search-btn:hover{transform:rotate(-.5deg) scale(1.01);background:var(--yellow-tape)}
+.event-search-btn .area-name{font-weight:700;font-size:.9rem;margin-bottom:2px}
+.event-search-btn .area-desc{font-size:.72rem;color:var(--pencil)}
+.event-cats{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.event-cat-btn{border:2px solid var(--ink);background:var(--paper);padding:6px 12px;border-radius:20px;font-family:inherit;font-weight:700;font-size:.76rem;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.08);transition:all .12s}
+.event-cat-btn:hover{background:var(--coral);color:#fff;border-color:var(--coral)}
+
+/* WORKOUT */
+.workout-log{max-height:200px;overflow-y:auto}
+.workout-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--paper-lines);font-size:.82rem}
+.workout-item:last-child{border-bottom:none}
+.workout-chart-wrap{margin-top:10px}
+.workout-chart-wrap canvas{width:100%;height:120px}
+
+/* TAGS */
+.tag{display:inline-block;padding:2px 8px;border-radius:2px;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.02em;border:1px solid rgba(0,0,0,.1)}
+.tag-happy-hour{background:var(--yellow-tape);color:var(--ink)}.tag-dinner{background:var(--pink-tape);color:#fff}.tag-brunch{background:var(--blue-tape);color:#fff}.tag-outdoors{background:var(--green-tape);color:var(--ink)}.tag-drinks{background:var(--lilac);color:#fff}.tag-coffee{background:var(--peach);color:var(--ink)}.tag-activity{background:var(--sky);color:var(--ink)}.tag-date-night{background:var(--coral);color:#fff}.tag-class{background:var(--mint);color:var(--ink)}.tag-food{background:var(--peach);color:var(--ink)}.tag-lounge{background:#c4a0d4;color:#fff}.tag-staycation{background:var(--pink-tape);color:#fff}
+
+.place-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.place-tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.place-status{font-size:.68rem;padding:2px 7px;font-weight:700;white-space:nowrap;border:1px solid rgba(0,0,0,.1);border-radius:2px}
+.place-status.visited{background:var(--green-tape)}.place-status.want{background:var(--peach)}
+.place-rating{color:var(--coral);font-size:.78rem;margin-top:2px}
+.place-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.want-btn{font-size:.68rem;padding:3px 8px;border-radius:10px;border:1px solid var(--pink-tape);background:transparent;cursor:pointer;font-family:inherit;font-weight:700;color:var(--ink);transition:all .12s}
+.want-btn:hover{background:var(--pink-tape);color:#fff}
+.want-btn.wanted{background:var(--pink-tape);color:#fff}
+.want-btn.wanted-nilesh{border-color:var(--blue-tape)}.want-btn.wanted-nilesh.wanted{background:var(--blue-tape)}
+.cal-add-btn{font-size:.68rem;padding:3px 8px;border-radius:10px;border:1px solid var(--coral);background:transparent;cursor:pointer;font-family:inherit;font-weight:700;color:var(--coral);transition:all .12s}
+.cal-add-btn:hover{background:var(--coral);color:#fff}
+
+.place-filters{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.place-filters input{flex:1;min-width:140px;padding:6px 8px;border:2px solid var(--ink);border-radius:4px;font-size:.82rem;background:var(--paper);font-family:inherit;color:var(--ink)}
+.filter-btn-row{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
+
+/* SPINNER */
+.spinner-container{text-align:center;padding:8px 0}
+.spin-wheel{width:200px;height:200px;margin:0 auto 10px}
+.spin-wheel canvas{width:100%;height:100%}
+.spin-result{font-size:1rem;color:var(--ink);min-height:24px;margin-bottom:8px}
+.spin-btn{background:var(--coral);color:#fff;border:3px solid var(--ink);padding:8px 24px;border-radius:26px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:3px 3px 0 var(--ink);transition:transform .15s}
+.spin-btn:hover{transform:rotate(-2deg) scale(1.03)}
+.spin-filter-row{display:flex;gap:4px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+
+.countdown-item{display:flex;justify-content:space-between;align-items:center}
+.countdown-value{font-size:1.4rem;color:var(--coral);font-variant-numeric:tabular-nums}
+.countdown-unit{font-size:.68rem;color:var(--pencil)}
+
+.bucket-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--paper-lines)}
+.bucket-item:last-child{border-bottom:none}
+.bucket-check{width:18px;height:18px;border-radius:3px;border:2px solid var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:none;font-size:.65rem;color:transparent;font-family:inherit}
+.bucket-check.done{background:var(--green-tape);color:var(--ink)}
+.bucket-text{font-size:.85rem;flex:1}.bucket-text.done{text-decoration:line-through;color:var(--pencil)}
+
+.doodle-divider{text-align:center;padding:4px 0;font-size:.85rem;color:var(--pencil);opacity:.5;letter-spacing:6px}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(58,50,38,.5);z-index:200;justify-content:center;align-items:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--paper);border:3px solid var(--ink);border-radius:4px;padding:20px;max-width:420px;width:100%;max-height:80vh;overflow-y:auto;position:relative;box-shadow:6px 6px 0 rgba(0,0,0,.15);transform:rotate(-.5deg)}
+.modal h2{margin-bottom:10px;font-size:1.1rem}
+.modal-close{position:absolute;top:8px;right:12px;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--pencil);font-family:inherit}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;font-size:.74rem;font-weight:700;margin-bottom:2px;color:var(--pencil);text-transform:uppercase;letter-spacing:.03em}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:8px 10px;border:2px solid var(--ink);border-radius:4px;font-size:.85rem;font-family:inherit;background:var(--paper);color:var(--ink)}
+.form-group textarea{resize:vertical;min-height:60px}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--kraft)}::-webkit-scrollbar-thumb{background:var(--kraft-dark);border-radius:3px}
+</style>
+
+<div class="ping-toast" id="pingToast"></div>
+<div class="top-bar">
+  <div class="couple-name">Leyla <span class="amp">&</span> Nilesh</div>
+  <div class="user-toggle">
+    <button id="toggleLeyla" onclick="setUser('leyla')">Leyla</button>
+    <button id="toggleNilesh" onclick="setUser('nilesh')">Nilesh</button>
+  </div>
+</div>
+
+<div class="page">
+  <!-- HERO always on top, not draggable -->
+  <section style="padding:0 0 8px">
+    <div class="hero">
+      <div class="date-display" id="todayDate"></div>
+      <button class="thinking-btn" id="thinkingBtn" onclick="sendThinking()">Thinking of you ♡</button>
+    </div>
+    <div class="status-row">
+      <div class="status-card leyla-card"><div class="person-label">Leyla</div><div id="leylaStatus"></div></div>
+      <div class="status-card nilesh-card"><div class="person-label">Nilesh</div><div id="nileshStatus"></div></div>
+    </div>
+    <div class="checkin-card"><div class="prompt-label">weekly check-in</div><div class="prompt-text" id="checkinPrompt"></div><div style="display:flex;gap:4px;margin-top:10px"><input id="checkinInput" placeholder="your response..." style="flex:1;border:2px solid var(--ink);border-radius:4px;padding:6px 10px;font-family:inherit;font-size:.82rem;background:var(--paper);color:var(--ink)"><button class="btn btn-small" onclick="submitCheckin()">send</button></div><button onclick="nextPrompt()" style="margin-top:6px;border:2px dashed var(--lilac);background:transparent;color:var(--lilac);padding:3px 12px;border-radius:4px;font-size:.72rem;cursor:pointer;font-weight:700;font-family:inherit">new prompt</button></div>
+  </section>
+
+  <div id="tilesContainer"></div>
+
+  <div class="doodle-divider">~ ♡ ~ ♡ ~ ♡ ~</div>
+</div>
+
+<div class="modal-overlay" id="modal"><div class="modal"><button class="modal-close" onclick="closeModal()">&times;</button><div id="modalContent"></div></div></div>
+
+<script>
+const FB_URL='https://date-app-4a1b2-default-rtdb.firebaseio.com';
+const SYNC_KEYS=['moods','activities','notes','gratitude','reflections','loveLang','calSlots','countdowns','bucket','places','pings','workouts','promptIdx','seeded_v3','tileOrder_leyla','tileOrder_nilesh','collapsed_leyla','collapsed_nilesh'];
+let _cache={};
+
+function LS(k){if(_cache[k]!==undefined)return _cache[k];const v=JSON.parse(localStorage.getItem('ln_'+k)||'null');_cache[k]=v;return v}
+function SS(k,v){_cache[k]=v;localStorage.setItem('ln_'+k,JSON.stringify(v));fbPut(k,v)}
+function fbPut(k,v){fetch(FB_URL+'/data/'+encodeURIComponent(k)+'.json',{method:'PUT',body:JSON.stringify(v)}).catch(()=>{})}
+function fbSync(){fetch(FB_URL+'/data.json').then(r=>r.json()).then(data=>{if(!data)return;let changed=false;SYNC_KEYS.forEach(k=>{if(data[k]!==undefined){const remote=JSON.stringify(data[k]);const local=localStorage.getItem('ln_'+k);if(remote!==local){localStorage.setItem('ln_'+k,remote);_cache[k]=data[k];changed=true}}});if(changed){renderStatusCards();renderTiles();checkThinkingReceived()}}).catch(()=>{})}
+
+function fbInitPush(){fetch(FB_URL+'/data.json').then(r=>r.json()).then(data=>{if(data&&data.places)return;const batch={};SYNC_KEYS.forEach(k=>{const v=LS(k);if(v!==null)batch[k]=v});if(Object.keys(batch).length)fetch(FB_URL+'/data.json',{method:'PATCH',body:JSON.stringify(batch)}).catch(()=>{})}).catch(()=>{})}
+
+let currentUser=LS('currentUser')||'leyla';
+let calMonth=new Date().getMonth(),calYear=new Date().getFullYear();
+let placeFilter='all',spinCat='all';
+
+const MOODS=[{e:'😊',l:'Happy'},{e:'😍',l:'Loving'},{e:'😌',l:'Peaceful'},{e:'🥳',l:'Excited'},{e:'😐',l:'Neutral'},{e:'😔',l:'Down'},{e:'😤',l:'Frustrated'},{e:'😰',l:'Anxious'},{e:'😴',l:'Tired'}];
+const ACTIVITIES=[{e:'💻',l:'Working'},{e:'🏋️',l:'Gym'},{e:'🍽️',l:'Eating'},{e:'🛋️',l:'Chilling'},{e:'🚗',l:'Driving'},{e:'📱',l:'Free'},{e:'😴',l:'Sleeping'},{e:'🛒',l:'Errands'},{e:'👥',l:'With people'},{e:'📚',l:'Studying'},{e:'💅',l:'Self care'},{e:'🎉',l:'Out'}];
+const PROMPTS=["What made you feel most loved this week?","What's one thing you're grateful for about us?","What's something you're excited about right now?","When did you feel most connected to me this week?","What's a small thing I did that made your day?","What's something new you'd like us to try together?","What's been on your mind that you haven't shared yet?","What's your favorite memory of us from the last month?","How can I better support you this week?","What made you laugh recently?","What's a dream you have for us?","If we had a free weekend with no plans, what would you want to do?","What's one thing about me that always makes you smile?","What are you looking forward to most this month?"];
+const LENSES=[{id:'unheard',label:'Feeling unheard',icon:'🗣️'},{id:'quality-time',label:'Need more quality time',icon:'⏰'},{id:'support',label:'Wanting more support',icon:'🤲'},{id:'boundary',label:'A boundary',icon:'🚧'},{id:'habit',label:'A habit or routine',icon:'🔄'},{id:'communication',label:'Communication style',icon:'💬'},{id:'intimacy',label:'Intimacy / affection',icon:'💕'},{id:'other',label:'Something else',icon:'✨'}];
+const EMOTIONS=['Hurt','Anxious','Frustrated','Lonely','Overwhelmed','Sad','Confused','Disconnected','Hopeful'];
+const TAG_CLASSES={'happy hour':'tag-happy-hour','dinner':'tag-dinner','brunch':'tag-brunch','outdoors':'tag-outdoors','drinks':'tag-drinks','coffee':'tag-coffee','activity':'tag-activity','date night':'tag-date-night','class':'tag-class','food':'tag-food','lounge':'tag-lounge','staycation':'tag-staycation'};
+const WHEEL_COLORS=['#e8a0b4','#7eb8c9','#f0d56e','#b49fcc','#d4645c','#8dbf7e','#f0c4a0','#a3c8e0'];
+
+const SEED_PLACES=[
+{name:'Pershing',tags:['food','drinks'],visited:false,rating:0,notes:''},{name:'Ema',tags:['food'],visited:false,rating:0,notes:''},{name:'Oria',tags:['food'],visited:false,rating:0,notes:''},{name:"Perla's",tags:['food'],visited:false,rating:0,notes:''},{name:'Aba',tags:['food'],visited:false,rating:0,notes:''},{name:'Revenge',tags:['food','drinks'],visited:false,rating:0,notes:''},{name:'Soto / Uchi',tags:['food'],visited:false,rating:0,notes:'sushi'},{name:'Ski Shores',tags:['food','outdoors'],visited:false,rating:0,notes:'lakeside'},{name:'Quince Lake House',tags:['food'],visited:false,rating:0,notes:''},{name:'Pool Burger',tags:['food'],visited:false,rating:0,notes:''},{name:'Blue Sushi',tags:['food'],visited:false,rating:0,notes:'vegetarian'},{name:'Postino',tags:['food','happy hour'],visited:false,rating:0,notes:''},{name:"Sammie's",tags:['food'],visited:false,rating:0,notes:''},{name:"Dean's Italian",tags:['food'],visited:false,rating:0,notes:''},{name:'Peacock',tags:['food'],visited:false,rating:0,notes:''},{name:'5th Street Diner',tags:['food','brunch'],visited:false,rating:0,notes:''},{name:'Mercado Sin Nombre',tags:['food'],visited:false,rating:0,notes:''},{name:'Suerte',tags:['food'],visited:false,rating:0,notes:''},{name:"Desano's",tags:['food'],visited:false,rating:0,notes:'pizza'},{name:'Ember',tags:['food'],visited:false,rating:0,notes:''},{name:'Ramen Tatsu-Ya',tags:['food'],visited:false,rating:0,notes:'ramen'},{name:'Josephine House',tags:['food','happy hour'],visited:false,rating:0,notes:'HH'},{name:'Loudmouth',tags:['food','drinks'],visited:false,rating:0,notes:''},{name:"Justine's",tags:['food','date night'],visited:false,rating:0,notes:''},{name:'Sourduck',tags:['food','brunch','coffee'],visited:false,rating:0,notes:''},{name:'Cafe Crème',tags:['coffee','brunch'],visited:false,rating:0,notes:''},{name:"Gordough's",tags:['food'],visited:false,rating:0,notes:'donuts'},{name:'Odd Duck',tags:['food','date night'],visited:false,rating:0,notes:''},{name:'Lenoir',tags:['food','date night'],visited:false,rating:0,notes:''},{name:'Launderette',tags:['food','brunch'],visited:false,rating:0,notes:''},{name:'Corrine',tags:['food'],visited:false,rating:0,notes:''},{name:'Corner Bar',tags:['drinks','food'],visited:false,rating:0,notes:''},{name:'Peché',tags:['food','happy hour'],visited:false,rating:0,notes:'HH'},{name:'The Kitchen',tags:['food'],visited:false,rating:0,notes:''},{name:'Paper Boy',tags:['brunch','coffee'],visited:false,rating:0,notes:''},{name:'Two Hands',tags:['brunch'],visited:false,rating:0,notes:''},{name:'Bufalina',tags:['food'],visited:false,rating:0,notes:'pizza'},{name:'Loro',tags:['food'],visited:false,rating:0,notes:'Asian smokehouse'},{name:"Fresas",tags:['food'],visited:false,rating:0,notes:''},{name:'The Beer Plant',tags:['food','drinks'],visited:false,rating:0,notes:'vegetarian'},{name:"Clark's Oyster Bar",tags:['food','date night'],visited:false,rating:0,notes:''},{name:"Amy's Ice Cream",tags:['food'],visited:false,rating:0,notes:'dessert'},{name:'ATX Cocina',tags:['food'],visited:false,rating:0,notes:''},{name:'Hanks',tags:['food','happy hour'],visited:false,rating:0,notes:'steak frites $20'},{name:'Van Horn',tags:['food','happy hour'],visited:false,rating:0,notes:'steak frites $35 daily 3-5:30'},{name:"Murray's",tags:['food','happy hour'],visited:false,rating:0,notes:'steak & martini $35 Wed'},{name:'Leroy and Lewis',tags:['food'],visited:false,rating:0,notes:'Michelin burger Mon $10'},{name:'Hillside Pharmacy',tags:['drinks','food'],visited:false,rating:0,notes:''},{name:"Jacoby's",tags:['food','happy hour'],visited:false,rating:0,notes:'HH'},{name:'Serenade',tags:['food','happy hour'],visited:false,rating:0,notes:'$25 steak frites Tuesdays'},{name:'Bar Fino',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Daydreamer',tags:['drinks','food'],visited:false,rating:0,notes:''},{name:'Sugarwolf',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Mezzeme',tags:['food'],visited:false,rating:0,notes:''},{name:'Fleet Coffee',tags:['coffee'],visited:false,rating:0,notes:'on Rainey'},
+{name:'Group Therapy',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Edge Rooftop',tags:['drinks','date night'],visited:false,rating:0,notes:'rooftop'},{name:'Proper Hotel',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Cape Bottle Room',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Waunderlust Wine Cave',tags:['drinks','date night'],visited:false,rating:0,notes:'wine cave'},{name:'Foxtail',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Powder Room',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Citizens',tags:['drinks','happy hour'],visited:false,rating:0,notes:'3-6 HH $1 espresso martinis'},{name:'San Gines',tags:['drinks','happy hour'],visited:false,rating:0,notes:'patio HH'},{name:'East End Ballroom',tags:['drinks','happy hour'],visited:false,rating:0,notes:'HH'},{name:'Nomade',tags:['drinks','happy hour'],visited:false,rating:0,notes:'patio HH'},{name:'Bar Peached',tags:['drinks','happy hour'],visited:false,rating:0,notes:'HH'},{name:'Sixty Vines',tags:['drinks','food'],visited:false,rating:0,notes:'frozen espresso martinis'},{name:"Rosie's Wine Bar",tags:['drinks'],visited:false,rating:0,notes:''},{name:'Inn Cahoots',tags:['drinks'],visited:false,rating:0,notes:''},{name:'Luna Rooftop',tags:['drinks','lounge'],visited:false,rating:0,notes:'deep house'},
+{name:'Floppy Disk Repair Co.',tags:['drinks','date night'],visited:false,rating:0,notes:'speakeasy'},{name:"Kung Fu's",tags:['drinks','date night'],visited:false,rating:0,notes:'speakeasy'},{name:'Here Nor There',tags:['drinks','date night'],visited:false,rating:0,notes:'speakeasy'},{name:'Equipment Room',tags:['drinks','lounge'],visited:false,rating:0,notes:'Japanese vinyl bar'},{name:'Nica Jazz Bar',tags:['drinks','lounge'],visited:false,rating:0,notes:'jazz on 4th'},{name:'Jupiter Supper Club',tags:['food','lounge'],visited:false,rating:0,notes:'jazz'},{name:'Parker Jazz Club',tags:['drinks','lounge','date night'],visited:false,rating:0,notes:'jazz'},{name:'Only the Wild Ones',tags:['lounge','outdoors'],visited:false,rating:0,notes:'SoCo listening lounge'},
+{name:'Lake Travis Paddle Board',tags:['activity','outdoors'],visited:false,rating:0,notes:'sunset paddle'},{name:'Lady Bird Paddle Board',tags:['activity','outdoors'],visited:false,rating:0,notes:''},{name:'Southern Trails Horseback',tags:['activity','outdoors'],visited:false,rating:0,notes:''},{name:'Padel / Pickleball',tags:['activity'],visited:false,rating:0,notes:''},{name:'Top Golf',tags:['activity'],visited:false,rating:0,notes:'half off Wed'},{name:'Bathe Social',tags:['activity','staycation'],visited:false,rating:0,notes:'sauna, plunge'},{name:'Barton Springs',tags:['activity','outdoors'],visited:false,rating:0,notes:'closed Thursdays'},{name:'Lake Travis Jet Ski',tags:['activity','outdoors'],visited:false,rating:0,notes:'~$100'},{name:'Butler Pitch and Putt',tags:['activity','outdoors'],visited:false,rating:0,notes:''},{name:'Lone Star Ranch',tags:['activity','outdoors'],visited:false,rating:0,notes:'ATV, skeet, horses'},{name:'Wellness at the Line',tags:['activity','class'],visited:false,rating:0,notes:'yoga, sound bath'},{name:'Comedy Mothership',tags:['activity','date night'],visited:false,rating:0,notes:''},{name:"Esther's Follies",tags:['activity'],visited:false,rating:0,notes:'circus comedy'},{name:'Upstairs Circus',tags:['activity','class','date night'],visited:false,rating:0,notes:'craft fun'},{name:'Vigilante',tags:['drinks','activity'],visited:false,rating:0,notes:'board games'},{name:'Cosmic Saltillo',tags:['drinks','activity'],visited:false,rating:0,notes:'bring games'},{name:'Punch Bowl Social',tags:['drinks','activity'],visited:false,rating:0,notes:''},{name:'Fairmont Movie Nights',tags:['activity','date night'],visited:false,rating:0,notes:'poolside'},{name:'Blanton Art Museum',tags:['activity','date night'],visited:false,rating:0,notes:'late night'},{name:'Austin Orchestra',tags:['activity','date night'],visited:false,rating:0,notes:''},{name:'Drop In Music @ Long Center',tags:['activity','outdoors'],visited:false,rating:0,notes:'free summer concerts'},{name:'Pottery Class',tags:['class','date night'],visited:false,rating:0,notes:''},{name:'Thai Cooking Class',tags:['class','date night'],visited:false,rating:0,notes:''},{name:'Jewelry Welding Class',tags:['class','date night'],visited:false,rating:0,notes:''},{name:'Mosaic Workshop',tags:['class'],visited:false,rating:0,notes:''},{name:'Sunset Boat Cruise',tags:['activity','date night','outdoors'],visited:false,rating:0,notes:''},{name:'Domain Farmers Market',tags:['activity','outdoors'],visited:false,rating:0,notes:'Sun 12-4'},{name:"Sydney's Cat Lounge",tags:['activity'],visited:false,rating:0,notes:'east ATX'},
+{name:'7744 Ranch',tags:['staycation'],visited:false,rating:0,notes:''},{name:'Camp Lucy Spa',tags:['staycation'],visited:false,rating:0,notes:''},{name:'Lake Austin Spa',tags:['staycation'],visited:false,rating:0,notes:''},{name:'Fairmont Spa',tags:['staycation'],visited:false,rating:0,notes:'$85 resort pass'}
+];
+
+function seedPlaces(){if(LS('seeded_v3'))return;const e=LS('places')||[],n=new Set(e.map(p=>p.name.toLowerCase()));const a=SEED_PLACES.filter(p=>!n.has(p.name.toLowerCase()));SS('places',[...e,...a.map(p=>({...p,ts:Date.now(),wants:[]}))]);SS('seeded_v3',true)}
+
+// TILE ORDER + COLLAPSE
+const DEFAULT_TILES=['love-languages','calendar','notes-gratitude','talk-it-out','events','spinner-countdowns-bucket','workouts','places'];
+function getTileOrder(){return LS('tileOrder_'+currentUser)||[...DEFAULT_TILES]}
+function setTileOrder(o){SS('tileOrder_'+currentUser,o)}
+function getCollapsed(){return LS('collapsed_'+currentUser)||[]}
+function setCollapsed(c){SS('collapsed_'+currentUser,c)}
+function isCollapsed(id){return getCollapsed().includes(id)}
+function toggleCollapse(id){let c=getCollapsed();if(c.includes(id))c=c.filter(x=>x!==id);else c.push(id);setCollapsed(c);renderTiles()}
+function moveTile(id,dir){const o=getTileOrder();const i=o.indexOf(id);if(i<0)return;const ni=i+dir;if(ni<0||ni>=o.length)return;[o[i],o[ni]]=[o[ni],o[i]];setTileOrder(o);renderTiles()}
+
+const TILE_META={
+  'love-languages':{title:'Love Languages',hl:'pink',washi:'washi-pink'},
+  'calendar':{title:'Calendar',hl:'coral',washi:'washi-blue'},
+  'notes-gratitude':{title:'Notes & Gratitude',hl:'green',washi:'washi-yellow'},
+  'talk-it-out':{title:'Talk It Out',hl:'lilac',washi:'washi-lilac'},
+  'events':{title:'Things To Do This Week',hl:'peach',washi:'washi-green'},
+  'spinner-countdowns-bucket':{title:'Date Spinner · Countdowns · Bucket List',hl:'coral',washi:'washi-pink'},
+  'workouts':{title:'Workout Tracker',hl:'green',washi:'washi-blue'},
+  'places':{title:'Our Places & Things We Like',hl:'peach',washi:'washi-yellow'},
+};
+const HL_COLORS={pink:'var(--pink-tape)',coral:'var(--coral)',green:'var(--green-tape)',lilac:'var(--lilac)',peach:'var(--peach)',blue:'var(--blue-tape)',yellow:'var(--yellow-tape)'};
+
+function renderTiles(){
+  const order=getTileOrder();
+  const container=document.getElementById('tilesContainer');
+  let html='';
+  order.forEach((id,i)=>{
+    const m=TILE_META[id];if(!m)return;
+    const col=isCollapsed(id);
+    html+=`<div class="tile" id="tile-${id}">
+      <div class="washi ${m.washi}"></div>
+      <div class="tile-header ${col?'collapsed':''}" onclick="toggleCollapse('${id}')">
+        <span class="tile-arrow">▼</span>
+        <span class="tile-title">${m.title}</span>
+        <div class="tile-move" onclick="event.stopPropagation()">
+          <button onclick="moveTile('${id}',-1)" title="Move up">▲</button>
+          <button onclick="moveTile('${id}',1)" title="Move down">▼</button>
+        </div>
+        <div class="tile-hl" style="background:${HL_COLORS[m.hl]}"></div>
+      </div>
+      <div class="tile-body ${col?'hidden':''}" id="body-${id}"></div>
+    </div>`;
+  });
+  container.innerHTML=html;
+  order.forEach(id=>{if(!isCollapsed(id))renderTileContent(id)});
+}
+
+function renderTileContent(id){
+  const el=document.getElementById('body-'+id);if(!el)return;
+  switch(id){
+    case'love-languages':renderLoveLanguages(el);break;
+    case'calendar':renderCalendarTile(el);break;
+    case'notes-gratitude':renderNotesGratitude(el);break;
+    case'talk-it-out':renderTalkItOut(el);break;
+    case'events':renderEvents(el);break;
+    case'spinner-countdowns-bucket':renderSpinnerCountdownsBucket(el);break;
+    case'workouts':renderWorkouts(el);break;
+    case'places':renderPlacesTile(el);break;
+  }
+}
+
+// ===== INIT =====
+function init(){
+  seedPlaces();
+  setUser(currentUser);
+  updateTodayDate();
+  loadCheckinPrompt();
+  renderTiles();
+  checkThinkingReceived();
+  fbInitPush();
+  setTimeout(fbSync,2000);
+  setInterval(fbSync,8000);
+}
+
+function setUser(u){
+  currentUser=u;SS('currentUser',u);
+  document.getElementById('toggleLeyla').className=u==='leyla'?'active-leyla':'';
+  document.getElementById('toggleNilesh').className=u==='nilesh'?'active-nilesh':'';
+  renderStatusCards();
+  checkThinkingReceived();
+  renderTiles();
+}
+
+function otherUser(){return currentUser==='leyla'?'nilesh':'leyla'}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function escHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function updateTodayDate(){document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}
+
+// THINKING
+function sendThinking(){const p=LS('pings')||[];p.push({from:currentUser,ts:Date.now()});SS('pings',p);const b=document.getElementById('thinkingBtn');b.classList.add('sent');b.textContent='Sent! ♡';setTimeout(()=>{b.classList.remove('sent');b.textContent='Thinking of you ♡'},2000)}
+function checkThinkingReceived(){const p=LS('pings')||[];if(p.filter(x=>x.from===otherUser()&&Date.now()-x.ts<86400000).length>0)showToast(cap(otherUser())+' is thinking of you ♡')}
+function showToast(m){const t=document.getElementById('pingToast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+// MOOD + ACTIVITY STATUS
+function renderStatusCards(){renderStatusFor('leyla',document.getElementById('leylaStatus'));renderStatusFor('nilesh',document.getElementById('nileshStatus'))}
+function renderStatusFor(person,container){
+  if(!container)return;
+  const today=new Date().toDateString(),moods=LS('moods')||{},acts=LS('activities')||{};
+  const tm=moods[person+'_'+today],ta=acts[person+'_'+today];
+  const isMe=person===currentUser;
+  let html='';
+  if(isMe){
+    html+='<div class="mood-emoji-row">';
+    MOODS.forEach((m,i)=>{html+=`<button class="mood-emoji-btn ${tm&&tm.i===i?'selected':''}" onclick="setMood(${i})" title="${m.l}">${m.e}</button>`});
+    html+='</div>';
+    if(tm)html+=`<div class="mood-label">${MOODS[tm.i].l}</div>`;
+    html+='<div class="activity-row">';
+    ACTIVITIES.forEach((a,i)=>{html+=`<button class="activity-btn ${ta&&ta.i===i?'selected':''}" onclick="setActivity(${i})" title="${a.l}">${a.e}</button>`});
+    html+='</div>';
+    if(ta)html+=`<div class="mood-label">${ACTIVITIES[ta.i].l}</div>`;
+  } else {
+    html+=tm?`<div class="mood-display">${MOODS[tm.i].e}</div><div class="mood-label">${MOODS[tm.i].l}</div>`:'<div class="mood-label">mood not set</div>';
+    html+=ta?`<div class="activity-display">${ACTIVITIES[ta.i].e}</div><div class="mood-label">${ACTIVITIES[ta.i].l}</div>`:'<div class="mood-label" style="margin-top:4px">activity not set</div>';
+  }
+  container.innerHTML=html;
+}
+function setMood(i){const t=new Date().toDateString(),m=LS('moods')||{};m[currentUser+'_'+t]={i,ts:Date.now()};SS('moods',m);renderStatusCards()}
+function setActivity(i){const t=new Date().toDateString(),a=LS('activities')||{};a[currentUser+'_'+t]={i,ts:Date.now()};SS('activities',a);renderStatusCards()}
+
+function loadCheckinPrompt(){let i=LS('promptIdx');if(i===null){i=0;SS('promptIdx',i)}document.getElementById('checkinPrompt').textContent=PROMPTS[i%PROMPTS.length]}
+function nextPrompt(){let i=(LS('promptIdx')||0)+1;SS('promptIdx',i);document.getElementById('checkinPrompt').textContent=PROMPTS[i%PROMPTS.length]}
+function submitCheckin(){const inp=document.getElementById('checkinInput');if(!inp)return;const t=inp.value.trim();if(!t)return;const prompt=document.getElementById('checkinPrompt').textContent;const a=LS('notes')||[];a.push({from:currentUser,to:otherUser(),text:'📮 '+prompt+'\n'+t,ts:Date.now()});SS('notes',a);inp.value='';showToast('Posted to Love Notes!');renderTileContent('notes-gratitude');nextPrompt()}
+
+// ===== LOVE LANGUAGES =====
+function renderLoveLanguages(el){
+  const data=LS('loveLang')||{leyla:{excites:[]},nilesh:{excites:[]}};
+  el.innerHTML=`<div class="lang-grid">
+    ${['leyla','nilesh'].map(p=>{
+      const d=data[p]||{excites:[]};
+      const isMe=p===currentUser;
+      return `<div class="lang-card ${p}-card">
+        <div class="person-label" style="color:${p==='leyla'?'var(--coral)':'var(--blue-tape)'}">${cap(p)}</div>
+        <h3 style="color:var(--green-tape)">what excites me</h3>
+        <div class="lang-pills">${d.excites.map((x,i)=>`<span class="lang-pill excites">${escHtml(x)}${isMe?`<span class="remove-pill" onclick="removeLang('${p}','excites',${i})">×</span>`:''}</span>`).join('')}</div>
+        ${isMe?`<div class="lang-add-row"><input id="exc-${p}" placeholder="add..." onkeydown="if(event.key==='Enter')addLang('${p}','excites')"><button onclick="addLang('${p}','excites')">+</button></div>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function addLang(p,type){const inp=document.getElementById((type==='excites'?'exc':'brn')+'-'+p);const v=inp.value.trim();if(!v)return;const d=LS('loveLang')||{leyla:{excites:[],burns:[]},nilesh:{excites:[],burns:[]}};if(!d[p])d[p]={excites:[],burns:[]};d[p][type].push(v);SS('loveLang',d);renderTileContent('love-languages')}
+function removeLang(p,type,i){const d=LS('loveLang')||{};d[p][type].splice(i,1);SS('loveLang',d);renderTileContent('love-languages')}
+
+// ===== CALENDAR =====
+function renderCalendarTile(el){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const lastDay=new Date(calYear,calMonth+1,0).getDate(),startDow=new Date(calYear,calMonth,1).getDay(),today=new Date();
+  const slots=LS('calSlots')||[];
+  let grid='';
+  ['S','M','T','W','T','F','S'].forEach(d=>{grid+=`<div class="cal-day-header">${d}</div>`});
+  for(let i=0;i<startDow;i++)grid+='<div class="cal-day empty"></div>';
+  for(let d=1;d<=lastDay;d++){
+    const dk=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isT=today.getDate()===d&&today.getMonth()===calMonth&&today.getFullYear()===calYear;
+    const daySlots=slots.filter(s=>s.date===dk);
+    let dots='';
+    daySlots.slice(0,3).forEach(s=>{const cls=s.type==='event'?'event':s.type==='busy'?'busy':s.person;dots+=`<div class="cal-slot ${cls}">${s.startTime||''} ${escHtml((s.type==='busy'?'busy':s.title||'').slice(0,8))}</div>`});
+    if(daySlots.length>3)dots+=`<div style="font-size:.5rem;color:var(--pencil)">+${daySlots.length-3}</div>`;
+    grid+=`<div class="cal-day ${isT?'today':''}" onclick="openDayModal('${dk}')"><div class="day-num">${d}</div><div class="cal-dots">${dots}</div></div>`;
+  }
+  el.innerHTML=`<div class="cal-controls"><button onclick="calNav(-1)">&larr;</button><span class="cal-month-title">${months[calMonth]} ${calYear}</span><button onclick="calNav(1)">&rarr;</button></div>
+    <p style="font-size:.72rem;color:var(--pencil);margin-bottom:6px;text-align:center">tap a day to add availability or events</p>
+    <div class="cal-grid">${grid}</div>
+    <div class="cal-legend"><span><span class="avail-dot leyla"></span> Leyla</span><span><span class="avail-dot nilesh"></span> Nilesh</span><span><span class="avail-dot" style="background:var(--coral)"></span> Event</span><span><span class="avail-dot" style="background:var(--pencil)"></span> Busy</span></div>`;
+}
+function calNav(dir){calMonth+=dir;if(calMonth>11){calMonth=0;calYear++}if(calMonth<0){calMonth=11;calYear--}renderTileContent('calendar')}
+
+function openDayModal(dk){
+  const slots=LS('calSlots')||[];
+  const daySlots=slots.filter(s=>s.date===dk);
+  const d=new Date(dk+'T12:00:00');
+  const dateStr=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  let slotsHtml=daySlots.length?daySlots.map((s,i)=>{
+    const ri=slots.indexOf(s);
+    const color=s.type==='event'?'var(--coral)':s.type==='busy'?'var(--pencil)':s.person==='leyla'?'var(--pink-tape)':'var(--blue-tape)';
+    const label=s.type==='event'?'📅 '+escHtml(s.title):s.type==='busy'?'🚫 '+cap(s.person)+' busy':cap(s.person);
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed var(--paper-lines)">
+      <div><span style="color:${color};font-weight:700;font-size:.78rem">${label}</span>
+      <span style="font-size:.75rem"> ${s.startTime||''}${s.endTime?' - '+s.endTime:''}</span>
+      ${s.notes?`<div style="font-size:.72rem;color:var(--pencil)">${escHtml(s.notes)}</div>`:''}</div>
+      <div class="row"><button class="add-btn" onclick="editSlot(${ri},'${dk}')" style="font-size:.65rem;padding:2px 6px">edit</button><button class="note-delete" onclick="deleteSlot(${ri},'${dk}')">×</button></div>
+    </div>`;
+  }).join(''):'<div class="empty-state" style="padding:10px">no times added yet</div>';
+
+  openModal(`<h2>${dateStr}</h2>${slotsHtml}
+    <div style="margin-top:12px;display:flex;gap:6px">
+      <button class="btn btn-small" onclick="addSlotForm('${dk}','avail')">+ free</button>
+      <button class="btn btn-small" style="background:var(--pencil);color:#fff;border-color:var(--pencil)" onclick="addSlotForm('${dk}','busy')">+ busy</button>
+      <button class="btn btn-small" style="background:var(--coral);color:#fff;border-color:var(--coral)" onclick="addSlotForm('${dk}','event')">+ event</button>
+    </div>`);
+}
+
+function addSlotForm(dk,type){
+  const isEvent=type==='event';const isBusy=type==='busy';
+  const heading=isEvent?'add event':isBusy?'mark busy':'add availability';
+  openModal(`<h2>${heading}</h2>
+    ${isEvent?'<div class="form-group"><label>title</label><input id="slotTitle" placeholder="date night, dinner..."></div>':''}
+    ${isBusy?'<div class="form-group"><label>reason (optional)</label><input id="slotTitle" placeholder="work, appointment..."></div>':''}
+    <div class="form-group"><label>start time</label><input type="time" id="slotStart"></div>
+    <div class="form-group"><label>end time</label><input type="time" id="slotEnd"></div>
+    ${isEvent?'<div class="form-group"><label>notes</label><textarea id="slotNotes" placeholder="details..."></textarea></div>':''}
+    <button class="btn" onclick="saveSlot('${dk}','${type}')">save</button>`);
+}
+
+function saveSlot(dk,type){
+  const slots=LS('calSlots')||[];
+  const s={date:dk,type,person:currentUser,startTime:document.getElementById('slotStart').value,endTime:document.getElementById('slotEnd').value};
+  if(type==='event'){s.title=document.getElementById('slotTitle').value.trim();s.notes=document.getElementById('slotNotes').value.trim();
+    if(s.title){const cds=LS('countdowns')||[];cds.push({title:s.title,date:dk,notes:s.notes||''});SS('countdowns',cds)}}
+  if(type==='busy'){const ti=document.getElementById('slotTitle');s.title=ti?ti.value.trim():''}
+  slots.push(s);SS('calSlots',slots);closeModal();renderTileContent('calendar');renderTileContent('spinner-countdowns-bucket');
+}
+
+function editSlot(ri,dk){
+  const slots=LS('calSlots')||[];const s=slots[ri];
+  const isEvent=s.type==='event';const isBusy=s.type==='busy';
+  const heading=isEvent?'event':isBusy?'busy':'availability';
+  openModal(`<h2>edit ${heading}</h2>
+    ${isEvent?`<div class="form-group"><label>title</label><input id="slotTitle" value="${escHtml(s.title||'')}"></div>`:''}
+    ${isBusy?`<div class="form-group"><label>reason</label><input id="slotTitle" value="${escHtml(s.title||'')}"></div>`:''}
+    <div class="form-group"><label>start time</label><input type="time" id="slotStart" value="${s.startTime||''}"></div>
+    <div class="form-group"><label>end time</label><input type="time" id="slotEnd" value="${s.endTime||''}"></div>
+    ${isEvent?`<div class="form-group"><label>notes</label><textarea id="slotNotes">${escHtml(s.notes||'')}</textarea></div>`:''}
+    <button class="btn" onclick="updateSlot(${ri},'${dk}')">save</button>`);
+}
+
+function updateSlot(ri,dk){
+  const slots=LS('calSlots')||[];
+  slots[ri].startTime=document.getElementById('slotStart').value;
+  slots[ri].endTime=document.getElementById('slotEnd').value;
+  if(slots[ri].type==='event'){slots[ri].title=document.getElementById('slotTitle').value.trim();slots[ri].notes=document.getElementById('slotNotes').value.trim()}
+  if(slots[ri].type==='busy'){const ti=document.getElementById('slotTitle');if(ti)slots[ri].title=ti.value.trim()}
+  SS('calSlots',slots);closeModal();renderTileContent('calendar');
+}
+
+function deleteSlot(ri,dk){const s=LS('calSlots')||[];s.splice(ri,1);SS('calSlots',s);openDayModal(dk)}
+
+// ===== NOTES & GRATITUDE =====
+function renderNotesGratitude(el){
+  const notes=LS('notes')||[],grats=LS('gratitude')||[];
+  el.innerHTML=`<div class="grid-2">
+    <div><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Love Notes</h3><button class="add-btn" onclick="noteForm()">+ note</button></div>
+      ${notes.length?[...notes].reverse().slice(0,5).map((n,i)=>{const idx=notes.length-1-i;const d=new Date(n.ts);return`<div class="note-item from-${n.from}"><div class="note-meta"><span class="note-from ${n.from}">${cap(n.from)}</span><span><span class="note-time">${d.toLocaleDateString()}</span> <button class="note-delete" onclick="deleteNote(${idx})">×</button></span></div><div class="note-text">${escHtml(n.text)}</div></div>`}).join(''):'<div class="empty-state"><div class="empty-icon">💌</div>leave a love note</div>'}
+    </div>
+    <div><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Gratitude</h3><button class="add-btn" onclick="gratitudeForm()">+ thanks</button></div>
+      ${grats.length?[...grats].reverse().slice(0,5).map((n,i)=>{const idx=grats.length-1-i;const d=new Date(n.ts);return`<div class="note-item from-${n.from}"><div class="note-meta"><span class="note-from ${n.from}">${cap(n.from)}</span><span><span class="note-time">${d.toLocaleDateString()}</span> <button class="note-delete" onclick="deleteGrat(${idx})">×</button></span></div><div class="note-text">${escHtml(n.text)}</div></div>`}).join(''):'<div class="empty-state"><div class="empty-icon">🙏</div>say thank you</div>'}
+    </div>
+  </div>`;
+}
+function deleteNote(i){const a=LS('notes')||[];a.splice(i,1);SS('notes',a);renderTileContent('notes-gratitude')}
+function deleteGrat(i){const a=LS('gratitude')||[];a.splice(i,1);SS('gratitude',a);renderTileContent('notes-gratitude')}
+
+// ===== TALK IT OUT =====
+let chatStep=0,chatData={};
+function renderTalkItOut(el){
+  el.innerHTML=`<p style="font-size:.75rem;color:var(--pencil);margin-bottom:8px">work through what's on your mind ~ the bot helps you find the root, then posts a gentle note for your partner to ♡</p>
+    <div class="chat-box"><div class="chat-header">🪞 reflection guide</div><div class="chat-messages" id="chatMessages"></div><div class="chat-input-row" id="chatInputRow"></div></div>
+    <div style="margin-top:12px"><h3>posted reflections</h3><div id="reflectionsList"></div></div>`;
+  initChat();renderReflections();
+}
+function initChat(){chatStep=0;chatData={};const m=document.getElementById('chatMessages');if(!m)return;m.innerHTML='';addBotMsg("hey "+cap(currentUser)+" 🪞 something on your mind? let's work through it together.");showChatInput('chatSend()')}
+function addBotMsg(t){const m=document.getElementById('chatMessages');if(!m)return;const d=document.createElement('div');d.className='chat-bubble bot';d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight}
+function addUserMsg(t){const m=document.getElementById('chatMessages');if(!m)return;const d=document.createElement('div');d.className='chat-bubble user';d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight}
+function addChatOptions(opts,cb){const m=document.getElementById('chatMessages');if(!m)return;const w=document.createElement('div');w.className='chat-options';opts.forEach(o=>{const b=document.createElement('button');b.className='chat-option-btn';b.textContent=(o.icon?o.icon+' ':'')+o.label;b.onclick=()=>{w.remove();cb(o)};w.appendChild(b)});m.appendChild(w);m.scrollTop=m.scrollHeight}
+function showChatInput(fn){const r=document.getElementById('chatInputRow');if(!r)return;r.innerHTML=`<input id="chatInput" placeholder="type here..." onkeydown="if(event.key==='Enter'){${fn}}"><button onclick="${fn}">→</button>`;setTimeout(()=>{const e=document.getElementById('chatInput');if(e)e.focus()},100)}
+function hideChatInput(){const r=document.getElementById('chatInputRow');if(r)r.innerHTML=''}
+
+function chatSend(){const inp=document.getElementById('chatInput');if(!inp)return;const t=inp.value.trim();if(!t)return;
+  if(chatStep===0){addUserMsg(t);chatData.concern=t;chatStep=1;hideChatInput();setTimeout(()=>{addBotMsg("which lens feels closest?");addChatOptions(LENSES,o=>{addUserMsg(o.icon+' '+o.label);chatData.lens=o.label;chatStep=2;setTimeout(()=>{addBotMsg("what emotion comes up most?");addChatOptions(EMOTIONS.map(e=>({label:e})),o=>{addUserMsg(o.label);chatData.emotion=o.label;chatStep=3;setTimeout(()=>{addBotMsg("if this were resolved, what would feel different?");showChatInput('chatSendFinal()')},300)})},300)})},300)}}
+
+function chatSendFinal(){const inp=document.getElementById('chatInput');if(!inp)return;const t=inp.value.trim();if(!t)return;addUserMsg(t);chatData.resolution=t;hideChatInput();
+  const summary=`When it comes to ${chatData.lens.toLowerCase()}, I've been feeling ${chatData.emotion.toLowerCase()}. ${chatData.concern} What would feel better: ${chatData.resolution}`;
+  setTimeout(()=>{addBotMsg('here\'s what I hear:');setTimeout(()=>{addBotMsg('"'+summary+'"');setTimeout(()=>{addBotMsg("post this for "+cap(otherUser())+"?");addChatOptions([{label:'Post it ♡'},{label:'Start over'}],o=>{if(o.label==='Start over'){initChat()}else{const r=LS('reflections')||[];r.push({from:currentUser,lens:chatData.lens,emotion:chatData.emotion,summary,liked:false,ts:Date.now()});SS('reflections',r);addBotMsg("posted! 🌿");renderReflections();setTimeout(()=>{addBotMsg("anything else?");addChatOptions([{label:'Yes'},{label:"I'm good"}],o=>{if(o.label==='Yes')initChat();else addBotMsg("take care ♡")})},400)}})},400)},300)},400)}
+
+function renderReflections(){const el=document.getElementById('reflectionsList');if(!el)return;const items=LS('reflections')||[];
+  if(!items.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">🪞</div>reflections appear here</div>';return}
+  el.innerHTML=[...items].reverse().map((r,i)=>{const idx=items.length-1-i;const d=new Date(r.ts);const isP=r.from!==currentUser;
+    return`<div class="reflection-item from-${r.from}"><div class="note-meta"><span class="note-from ${r.from}">${cap(r.from)}</span><span><span class="note-time">${d.toLocaleDateString()}</span> <button class="note-delete" onclick="deleteReflection(${idx})">×</button></span></div><div class="reflection-lens">🪞 ${escHtml(r.lens)} · feeling ${escHtml(r.emotion)}</div><div class="note-text">${escHtml(r.summary)}</div>${isP&&!r.liked?`<button class="reflection-heart" onclick="likeReflection(${idx})">♡ acknowledge</button>`:''}${r.liked?'<button class="reflection-heart liked">♡ acknowledged</button>':''}</div>`}).join('')}
+function likeReflection(i){const a=LS('reflections')||[];a[i].liked=true;SS('reflections',a);renderReflections()}
+function deleteReflection(i){const a=LS('reflections')||[];a.splice(i,1);SS('reflections',a);renderReflections()}
+
+// ===== EVENTS SEARCH =====
+function renderEvents(el){
+  const areas=[
+    {name:'Downtown Austin',q:'downtown+austin+tx',desc:'6th St, Rainey, Congress Ave'},
+    {name:'East Austin',q:'east+austin+tx',desc:'East Side, Manor Rd, Cesar Chavez'},
+    {name:'South Congress',q:'south+congress+austin+tx',desc:'SoCo, S Lamar, S 1st'},
+    {name:'The Domain',q:'domain+austin+tx',desc:'Domain, North Austin'}
+  ];
+  const cats=[
+    {label:'🎵 Concerts',q:'concerts+live+music'},
+    {label:'😂 Comedy',q:'comedy+shows'},
+    {label:'🎨 Art',q:'art+galleries+exhibits'},
+    {label:'🎪 Festivals',q:'festivals+events'},
+    {label:'🥬 Farmers Markets',q:'farmers+market'},
+    {label:'🍷 Happy Hours',q:'happy+hour+specials'},
+    {label:'📅 All Events',q:'events+things+to+do'}
+  ];
+  el.innerHTML=`<p style="font-size:.75rem;color:var(--pencil);margin-bottom:10px">tap an area to search for what's happening this week!</p>
+    <div class="events-grid">${areas.map(a=>`<a href="https://www.google.com/search?q=things+to+do+this+week+${a.q}" target="_blank" rel="noopener" class="event-search-btn" style="text-decoration:none;color:inherit"><div class="area-name">📍 ${a.name}</div><div class="area-desc">${a.desc}</div></a>`).join('')}</div>
+    <div style="margin-top:12px"><h3>search by category</h3><div class="event-cats">${cats.map(c=>`<a href="https://www.google.com/search?q=${c.q}+austin+tx+this+week" target="_blank" rel="noopener" class="event-cat-btn" style="text-decoration:none;color:inherit">${c.label}</a>`).join('')}</div></div>`;
+}
+
+// ===== SPINNER + COUNTDOWNS + BUCKET =====
+let spinItems=[],spinning=false;
+function renderSpinnerCountdownsBucket(el){
+  el.innerHTML=`<div class="grid-3">
+    <div>
+      <h3 style="text-align:center">Date Spinner</h3>
+      <div class="spin-filter-row">
+        <button class="btn btn-small btn-secondary spin-cat active" data-cat="all" onclick="setSpinCat('all',this)">All</button>
+        <button class="btn btn-small btn-secondary spin-cat" data-cat="food" onclick="setSpinCat('food',this)">Food</button>
+        <button class="btn btn-small btn-secondary spin-cat" data-cat="drinks" onclick="setSpinCat('drinks',this)">Drinks</button>
+        <button class="btn btn-small btn-secondary spin-cat" data-cat="activity" onclick="setSpinCat('activity',this)">Active</button>
+      </div>
+      <div class="spinner-container"><div class="spin-wheel"><canvas id="spinCanvas" width="400" height="400"></canvas></div><div class="spin-result" id="spinResult">tap to spin!</div><button class="spin-btn" onclick="spinWheel()">Spin!</button></div>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Countdowns</h3><button class="add-btn" onclick="countdownForm()">+ add</button></div>
+      <div id="countdownList"></div>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3>Bucket List</h3><button class="add-btn" onclick="bucketForm()">+ dream</button></div>
+      <div id="bucketList"></div>
+    </div>
+  </div>`;
+  drawWheel();renderCountdowns();renderBucket();
+}
+
+function getSpinItems(){const p=LS('places')||[];let pool;
+  if(spinCat==='food')pool=p.filter(x=>(x.tags||[]).some(t=>['food','brunch'].includes(t)));
+  else if(spinCat==='drinks')pool=p.filter(x=>(x.tags||[]).some(t=>['drinks','happy hour','lounge'].includes(t)));
+  else if(spinCat==='activity')pool=p.filter(x=>(x.tags||[]).some(t=>['activity','class','outdoors'].includes(t)));
+  else pool=p;
+  return pool.map(x=>x.name).sort(()=>.5-Math.random()).slice(0,8)}
+function setSpinCat(c,b){spinCat=c;document.querySelectorAll('.spin-cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');drawWheel()}
+
+function drawWheel(hl){
+  spinItems=getSpinItems();const cv=document.getElementById('spinCanvas');if(!cv)return;const ctx=cv.getContext('2d'),cx=200,cy=200,r=180;
+  ctx.clearRect(0,0,400,400);const n=spinItems.length||1,arc=2*Math.PI/n;
+  spinItems.forEach((item,i)=>{const st=i*arc-Math.PI/2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,st,st+arc);ctx.closePath();ctx.fillStyle=hl===i?'#f5e8cc':WHEEL_COLORS[i%WHEEL_COLORS.length];ctx.fill();ctx.strokeStyle='#3a3226';ctx.lineWidth=2;ctx.stroke();
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(st+arc/2);ctx.fillStyle='#3a3226';ctx.font='700 10px Comic Sans MS,Chalkboard SE,cursive';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(item.length>14?item.slice(0,12)+'…':item,r*.55,0);ctx.restore()});
+  ctx.beginPath();ctx.moveTo(cx,8);ctx.lineTo(cx-9,26);ctx.lineTo(cx+9,26);ctx.closePath();ctx.fillStyle='#d4645c';ctx.fill();ctx.strokeStyle='#3a3226';ctx.lineWidth=2;ctx.stroke()}
+
+function spinWheel(){if(spinning)return;spinning=true;spinItems=getSpinItems();const n=spinItems.length;if(!n){spinning=false;document.getElementById('spinResult').textContent='add places first!';return}
+  const w=Math.floor(Math.random()*n);let ticks=30+Math.floor(Math.random()*20),cur=0,del=50;document.getElementById('spinResult').textContent='';
+  function tick(){drawWheel(cur%n);ticks--;if(ticks<=0&&cur%n===w){spinning=false;document.getElementById('spinResult').textContent=spinItems[w]+' !';return}cur++;del=ticks<10?del*1.12:del;setTimeout(tick,del)}tick()}
+
+function renderCountdowns(){const el=document.getElementById('countdownList');if(!el)return;const items=LS('countdowns')||[];
+  if(!items.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">⏳</div>add something!</div>';return}
+  const now=Date.now();const tapes=['tape-pink','tape-blue','tape-yellow'];
+  el.innerHTML=items.sort((a,b)=>new Date(a.date)-new Date(b.date)).map((c,i)=>{const diff=new Date(c.date).getTime()-now;const days=Math.max(0,Math.ceil(diff/86400000));const past=diff<0;
+    return`<div class="paper ${tapes[i%tapes.length]}"><div class="countdown-item"><div><div style="font-weight:700;font-size:.85rem">${escHtml(c.title)}</div><div style="font-size:.7rem;color:var(--pencil)">${new Date(c.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>${c.notes?`<div style="font-size:.68rem;color:var(--pencil)">${escHtml(c.notes)}</div>`:''}</div><div style="text-align:right"><div class="countdown-value">${past?'🎉':days}</div><div class="countdown-unit">${past?'done!':(days===1?'day':'days')}</div></div></div><div class="row" style="margin-top:4px;gap:4px"><button class="add-btn" style="font-size:.62rem;padding:2px 6px" onclick="editCountdown(${i})">edit</button><button class="btn-danger" style="font-size:.62rem;padding:2px 6px" onclick="deleteCountdown(${i})">×</button></div></div>`}).join('')}
+
+function editCountdown(i){const a=LS('countdowns')||[];const c=a[i];
+  openModal(`<h2>edit countdown</h2><div class="form-group"><label>title</label><input id="cdTitle" value="${escHtml(c.title)}"></div><div class="form-group"><label>date</label><input type="date" id="cdDate" value="${c.date}"></div><div class="form-group"><label>notes</label><textarea id="cdNotes">${escHtml(c.notes||'')}</textarea></div><button class="btn" onclick="updateCountdown(${i})">save</button>`)}
+function updateCountdown(i){const a=LS('countdowns')||[];a[i].title=document.getElementById('cdTitle').value.trim();a[i].date=document.getElementById('cdDate').value;a[i].notes=document.getElementById('cdNotes').value.trim();SS('countdowns',a);closeModal();renderCountdowns()}
+function deleteCountdown(i){const a=LS('countdowns')||[];a.splice(i,1);SS('countdowns',a);renderCountdowns()}
+function countdownForm(){openModal(`<h2>add countdown</h2><div class="form-group"><label>title</label><input id="cdTitle" placeholder="date night, trip..."></div><div class="form-group"><label>date</label><input type="date" id="cdDate"></div><div class="form-group"><label>notes</label><textarea id="cdNotes" placeholder="optional details..."></textarea></div><button class="btn" onclick="saveCountdown()">add</button>`);setTimeout(()=>document.getElementById('cdTitle').focus(),100)}
+function saveCountdown(){const t=document.getElementById('cdTitle').value.trim(),d=document.getElementById('cdDate').value,n=document.getElementById('cdNotes').value.trim();if(!t||!d)return;const a=LS('countdowns')||[];a.push({title:t,date:d,notes:n});SS('countdowns',a);closeModal();renderCountdowns()}
+
+function renderBucket(){const el=document.getElementById('bucketList');if(!el)return;const items=LS('bucket')||[];
+  if(!items.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">✨</div>dream big</div>';return}
+  el.innerHTML=items.map((b,i)=>`<div class="bucket-item"><button class="bucket-check ${b.done?'done':''}" onclick="toggleBucket(${i})">${b.done?'✓':''}</button><span class="bucket-text ${b.done?'done':''}">${escHtml(b.text)}</span><button class="note-delete" onclick="deleteBucket(${i})">×</button></div>`).join('')}
+function toggleBucket(i){const a=LS('bucket')||[];a[i].done=!a[i].done;SS('bucket',a);renderBucket()}
+function deleteBucket(i){const a=LS('bucket')||[];a.splice(i,1);SS('bucket',a);renderBucket()}
+function bucketForm(){openModal(`<h2>bucket list</h2><div class="form-group"><label>the dream?</label><input id="bucketInput" placeholder="travel, learn, experience..."></div><button class="btn" onclick="saveBucket()">add</button>`);setTimeout(()=>document.getElementById('bucketInput').focus(),100)}
+function saveBucket(){const t=document.getElementById('bucketInput').value.trim();if(!t)return;const a=LS('bucket')||[];a.push({text:t,done:false,ts:Date.now()});SS('bucket',a);closeModal();renderBucket()}
+
+// ===== WORKOUTS =====
+function renderWorkouts(el){
+  const logs=LS('workouts')||[];const myLogs=logs.filter(w=>w.person===currentUser);const partnerLogs=logs.filter(w=>w.person===otherUser());
+  const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);last7.push(d.toISOString().slice(0,10))}
+
+  el.innerHTML=`<div class="grid-2">
+    <div>
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3>${cap(currentUser)}'s workouts</h3><button class="add-btn" onclick="workoutForm()">+ log</button></div>
+      <div class="workout-log">${myLogs.length?[...myLogs].reverse().slice(0,8).map((w,i)=>{const ri=logs.indexOf(w);return`<div class="workout-item"><div><span style="font-weight:700">${escHtml(w.type)}</span> <span style="font-size:.72rem;color:var(--pencil)">${w.duration}min</span></div><div class="row" style="gap:4px"><span style="font-size:.68rem;color:var(--pencil)">${new Date(w.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span><button class="note-delete" onclick="deleteWorkout(${ri})">×</button></div></div>`}).join(''):'<div class="empty-state" style="padding:10px">no workouts yet!</div>'}</div>
+    </div>
+    <div>
+      <h3>${cap(otherUser())}'s workouts</h3>
+      <div class="workout-log">${partnerLogs.length?[...partnerLogs].reverse().slice(0,8).map(w=>`<div class="workout-item"><div><span style="font-weight:700">${escHtml(w.type)}</span> <span style="font-size:.72rem;color:var(--pencil)">${w.duration}min</span></div><span style="font-size:.68rem;color:var(--pencil)">${new Date(w.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div>`).join(''):'<div class="empty-state" style="padding:10px">none yet</div>'}</div>
+    </div>
+  </div>
+  <div class="workout-chart-wrap"><h3 style="text-align:center;margin-top:10px">last 7 days</h3><canvas id="workoutChart" width="800" height="140"></canvas></div>`;
+
+  // Draw chart
+  const cv=document.getElementById('workoutChart');if(!cv)return;const ctx=cv.getContext('2d');
+  const lData=last7.map(d=>logs.filter(w=>w.person==='leyla'&&w.date===d).reduce((s,w)=>s+w.duration,0));
+  const nData=last7.map(d=>logs.filter(w=>w.person==='nilesh'&&w.date===d).reduce((s,w)=>s+w.duration,0));
+  const maxV=Math.max(60,...lData,...nData);
+  const W=800,H=130,pad=40,barW=40,gap=10;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(0,0,0,.1)';ctx.lineWidth=1;
+  for(let i=0;i<3;i++){const y=pad+(H-pad*2)*(i/2);ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-20,y);ctx.stroke()}
+
+  last7.forEach((d,i)=>{
+    const x=pad+i*((W-pad-20)/7)+15;
+    const lH=lData[i]/maxV*(H-pad*2);const nH=nData[i]/maxV*(H-pad*2);
+    ctx.fillStyle='#e8a0b4';ctx.fillRect(x,H-pad-lH,barW,lH);
+    ctx.fillStyle='#7eb8c9';ctx.fillRect(x+barW+gap,H-pad-nH,barW,nH);
+    ctx.fillStyle='#6b5e4f';ctx.font='700 11px Comic Sans MS,cursive';ctx.textAlign='center';
+    ctx.fillText(['Su','Mo','Tu','We','Th','Fr','Sa'][new Date(d+'T12:00:00').getDay()],x+barW+gap/2,H-10);
+  });
+}
+
+function workoutForm(){
+  const today=new Date().toISOString().slice(0,10);
+  openModal(`<h2>log workout</h2><div class="form-group"><label>type</label><input id="wType" placeholder="run, lift, yoga, pilates..."></div><div class="form-group"><label>duration (min)</label><input type="number" id="wDur" value="30"></div><div class="form-group"><label>date</label><input type="date" id="wDate" value="${today}"></div><button class="btn" onclick="saveWorkout()">log it</button>`);
+  setTimeout(()=>document.getElementById('wType').focus(),100)}
+function saveWorkout(){const t=document.getElementById('wType').value.trim(),d=parseInt(document.getElementById('wDur').value),dt=document.getElementById('wDate').value;if(!t||!d)return;const a=LS('workouts')||[];a.push({person:currentUser,type:t,duration:d,date:dt,ts:Date.now()});SS('workouts',a);closeModal();renderTileContent('workouts')}
+function deleteWorkout(i){const a=LS('workouts')||[];a.splice(i,1);SS('workouts',a);renderTileContent('workouts')}
+
+// ===== PLACES (bottom) =====
+function renderPlacesTile(el){
+  const items=LS('places')||[];
+  const search=document.getElementById('placeSearch2')?.value?.toLowerCase()||'';
+  let filtered=items;
+  if(placeFilter==='food')filtered=filtered.filter(p=>(p.tags||[]).some(t=>['food','brunch','coffee'].includes(t)));
+  else if(placeFilter==='drinks')filtered=filtered.filter(p=>(p.tags||[]).some(t=>['drinks','happy hour','lounge'].includes(t)));
+  else if(placeFilter==='activity')filtered=filtered.filter(p=>(p.tags||[]).some(t=>['activity','class','outdoors','staycation'].includes(t)));
+  if(search)filtered=filtered.filter(p=>p.name.toLowerCase().includes(search)||(p.tags||[]).some(t=>t.includes(search))||(p.notes||'').toLowerCase().includes(search));
+
+  const tapes=['tape-pink','tape-blue','tape-yellow','tape-green'];
+  el.innerHTML=`<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="add-btn" onclick="placeForm()">+ place</button></div>
+    <div class="place-filters"><input type="text" id="placeSearch2" placeholder="search by name, tag, vibe..." value="${escHtml(search)}" oninput="renderTileContent('places')"></div>
+    <div class="filter-btn-row">
+      <button class="btn btn-small btn-secondary place-filter-btn ${placeFilter==='all'?'active':''}" onclick="setPlaceFilter('all')">All</button>
+      <button class="btn btn-small btn-secondary place-filter-btn ${placeFilter==='food'?'active':''}" onclick="setPlaceFilter('food')">Food</button>
+      <button class="btn btn-small btn-secondary place-filter-btn ${placeFilter==='drinks'?'active':''}" onclick="setPlaceFilter('drinks')">Drinks</button>
+      <button class="btn btn-small btn-secondary place-filter-btn ${placeFilter==='activity'?'active':''}" onclick="setPlaceFilter('activity')">Activities</button>
+    </div>
+    ${filtered.length?filtered.slice(0,30).map((p,fi)=>{
+      const ri=items.indexOf(p);
+      const wants=p.wants||[];
+      const iWant=wants.includes(currentUser);
+      const partnerWants=wants.includes(otherUser());
+      return`<div class="paper ${tapes[fi%tapes.length]}"><div class="place-item"><div>
+        <div style="font-weight:700;font-size:.88rem">${escHtml(p.name)}</div>
+        ${p.notes?`<div style="font-size:.74rem;color:var(--pencil);margin-top:1px">${escHtml(p.notes)}</div>`:''}
+        <div class="place-tags">${(p.tags||[]).map(t=>`<span class="tag ${TAG_CLASSES[t]||''}">${escHtml(t)}</span>`).join('')}</div>
+        ${p.rating?`<div class="place-rating">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</div>`:''}
+        <div class="place-actions">
+          <button class="want-btn ${iWant?'wanted':''}" onclick="toggleWant(${ri})">${iWant?'♡ '+cap(currentUser)+' wants!':'♡ '+cap(currentUser)+' wants to go'}</button>
+          ${partnerWants?`<span class="want-btn wanted wanted-nilesh" style="cursor:default">♡ ${cap(otherUser())} wants!</span>`:''}
+          <button class="cal-add-btn" onclick="addPlaceToCal(${ri})">📅 add to calendar</button>
+        </div>
+      </div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">
+        <span class="place-status ${p.visited?'visited':'want'}">${p.visited?'been!':'✨'}</span>
+        <button class="note-delete" onclick="deletePlace(${ri})">×</button>
+      </div></div></div>`}).join('')+(filtered.length>30?`<div class="empty-state">+${filtered.length-30} more</div>`:''):'<div class="empty-state"><div class="empty-icon">📍</div>no matches</div>'}`;
+}
+
+function setPlaceFilter(f){placeFilter=f;renderTileContent('places')}
+function deletePlace(i){const a=LS('places')||[];a.splice(i,1);SS('places',a);renderTileContent('places')}
+function toggleWant(i){const a=LS('places')||[];if(!a[i].wants)a[i].wants=[];const idx=a[i].wants.indexOf(currentUser);if(idx>=0)a[i].wants.splice(idx,1);else a[i].wants.push(currentUser);SS('places',a);renderTileContent('places')}
+
+function addPlaceToCal(i){
+  const p=(LS('places')||[])[i];if(!p)return;
+  openModal(`<h2>add ${escHtml(p.name)} to calendar</h2>
+    <div class="form-group"><label>title</label><input id="pCalTitle" value="${escHtml(p.name)}"></div>
+    <div class="form-group"><label>date</label><input type="date" id="pCalDate"></div>
+    <div class="form-group"><label>time</label><input type="time" id="pCalTime"></div>
+    <div class="form-group"><label>notes</label><textarea id="pCalNotes" placeholder="who's coming, what to wear...">${escHtml(p.notes||'')}</textarea></div>
+    <button class="btn" onclick="savePlaceToCal()">add to calendar & countdown</button>`);
+}
+
+function savePlaceToCal(){
+  const title=document.getElementById('pCalTitle').value.trim(),date=document.getElementById('pCalDate').value,time=document.getElementById('pCalTime').value,notes=document.getElementById('pCalNotes').value.trim();
+  if(!title||!date)return;
+  const slots=LS('calSlots')||[];slots.push({date,type:'event',person:currentUser,startTime:time,endTime:'',title,notes});SS('calSlots',slots);
+  const cds=LS('countdowns')||[];cds.push({title,date,notes});SS('countdowns',cds);
+  closeModal();renderTileContent('calendar');renderTileContent('spinner-countdowns-bucket');showToast('Added to calendar & countdown!')}
+
+// MODALS
+function openModal(h){document.getElementById('modalContent').innerHTML=h;document.getElementById('modal').classList.add('open')}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal()});
+
+function noteForm(){openModal(`<h2>leave a note ♡</h2><div class="form-group"><label>message</label><textarea id="noteInput" placeholder="something sweet..."></textarea></div><button class="btn" onclick="saveNote()">send</button>`);setTimeout(()=>document.getElementById('noteInput').focus(),100)}
+function saveNote(){const t=document.getElementById('noteInput').value.trim();if(!t)return;const a=LS('notes')||[];a.push({from:currentUser,to:otherUser(),text:t,ts:Date.now()});SS('notes',a);closeModal();renderTileContent('notes-gratitude')}
+function gratitudeForm(){openModal(`<h2>say thank you ♡</h2><div class="form-group"><label>grateful for?</label><textarea id="gratInput" placeholder="thank you for..."></textarea></div><button class="btn" onclick="saveGrat()">save</button>`);setTimeout(()=>document.getElementById('gratInput').focus(),100)}
+function saveGrat(){const t=document.getElementById('gratInput').value.trim();if(!t)return;const a=LS('gratitude')||[];a.push({from:currentUser,text:t,ts:Date.now()});SS('gratitude',a);closeModal();renderTileContent('notes-gratitude')}
+
+function placeForm(){
+  const allTags=['food','drinks','happy hour','brunch','coffee','activity','outdoors','class','date night','lounge','staycation'];
+  const tagOpts=allTags.map(t=>`<label style="display:inline-flex;align-items:center;gap:3px;margin-right:6px;font-size:.78rem"><input type="checkbox" value="${t}" class="place-tag-cb"> ${cap(t)}</label>`).join('');
+  openModal(`<h2>add a place</h2>
+    <div class="form-group"><label>name</label><input id="placeName" placeholder="restaurant, bar, park..."></div>
+    <div class="form-group"><label>notes</label><input id="placeNotes" placeholder="great patio, spicy margs..."></div>
+    <div class="form-group"><label>tags</label><div>${tagOpts}</div></div>
+    <div class="form-group"><label>status</label><select id="placeVisited"><option value="0">want to try</option><option value="1">been!</option></select></div>
+    <div class="form-group"><label>rating</label><select id="placeRating"><option value="0">none</option><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select></div>
+    <button class="btn" onclick="savePlace()">add</button>`);
+  setTimeout(()=>document.getElementById('placeName').focus(),100)}
+function savePlace(){const n=document.getElementById('placeName').value.trim();if(!n)return;const tags=[...document.querySelectorAll('.place-tag-cb:checked')].map(c=>c.value);const a=LS('places')||[];a.push({name:n,notes:document.getElementById('placeNotes').value.trim(),tags,visited:document.getElementById('placeVisited').value==='1',rating:parseInt(document.getElementById('placeRating').value),ts:Date.now(),wants:[]});SS('places',a);closeModal();renderTileContent('places')}
+
+init();
+</script>
