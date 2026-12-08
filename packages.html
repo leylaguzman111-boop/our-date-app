@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signature Packages</title>
+<meta name="claude:search" content="A med spa package menu with prepaid treatment bundles: a tox unit bank, Dysport double-up, filler lock-in, Brazilian wax three-pack, a monthly wax and facial membership, and a quarterly bundle with a tox touch-up. Each package shows its full value struck through, the package price and the savings. Styled like a printed spa treatment menu in blush and wine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-elegant: a spa menu you'd pick up at the front desk
+   IDEA the printed treatment menu card, every package priced against its full value
+   PICTURE a value ladder: each package's full value as a bar, what you pay filled in, savings at the end
+   COLOUR white / deep wine ground at night, wine ink, blush fields, one rose accent for savings
+   TYPE Cormorant Garamond display + Jost text
+   LAYOUT title across the top, value ladder full width beneath; package cards in 3/2/1 columns */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a0b13);--ink:light-dark(#3d1027,#f8e8ee);--soft:light-dark(#7a5566,#c9a7b6);--blush:light-dark(#f8dfe5,#3a1626);--blush2:light-dark(#fcf0f3,#26101b);--rose:light-dark(#c2185b,#ff7aa8);--line:light-dark(#ecc9d3,#4c2335);--pay:light-dark(#3d1027,#f3c6d5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,56px)}
+h2{font-size:clamp(28px,4vw,38px)}
+h3{font-size:28px}
+.top{background:var(--blush)}
+.lede{max-width:60ch;margin:12px 0 0;font-size:17px}
+.ladder{margin-top:28px;display:grid;gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:14px;align-items:center}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.amt{white-space:nowrap;font-size:15px}.amt s{color:var(--soft);margin:0 8px 0 4px}
+.row b{font-weight:500}
+.track{position:relative;height:30px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--pay)}
+.save{color:var(--rose);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:14px;color:var(--soft)}
+.key i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:24px}
+.card{background:var(--blush2);border:1px solid var(--line);border-radius:6px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.card.hero{background:var(--bg);border:2px solid var(--ink)}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--rose)}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:2px 0}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.now{font-family:"Cormorant Garamond",Georgia,serif;font-size:44px;font-weight:600;line-height:1;white-space:nowrap}
+.now small{font-family:Jost,sans-serif;font-size:15px;font-weight:500;margin-left:2px}
+.was{color:var(--soft);text-decoration:line-through;font-size:18px;white-space:nowrap}
+.off{width:100%;color:var(--rose);font-weight:600}
+.fine{font-size:14px;color:var(--soft);margin:0}
+.tiers{width:100%;border-collapse:collapse;font-size:15px}
+.tiers td{padding:6px 0;border-bottom:1px solid var(--line)}
+.tiers td:last-child{text-align:right;white-space:nowrap}
+.tiers tr.pick td{font-weight:600}
+.tiers s{color:var(--soft);margin-right:6px;font-weight:400}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}
+.how p{margin:6px 0 0}
+.note{font-size:13px;color:var(--soft);margin-top:28px}
+@media(max-width:960px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.cards,.how{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1>Signature packages</h1>
+    <p class="lede">Prepay once, lock in your rate and treat on your schedule. Every package below is priced against what the same treatments cost one visit at a time.</p>
+    <div class="ladder" id="ladder"></div>
+    <div class="key"><span><i style="background:var(--pay)"></i>What you pay</span><span><i style="background:var(--bg);border:1px solid var(--line)"></i>Full value</span></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <h2>Choose your package</h2>
+    <div class="cards" id="cards"></div>
+  </div>
+</main>
+
+<section class="band top">
+  <div class="wrap">
+    <h2>How packages work</h2>
+    <div class="how">
+      <div><h3>Lock your rate</h3><p>Prepaid packages are paid in full at purchase, so your price holds even if menu prices change.</p></div>
+      <div><h3>Treat on your timeline</h3><p>Banked units and sessions stay on your account. Use them at any visit through the expiry date on each package.</p></div>
+      <div><h3>Natural results</h3><p>Filler packages can be split across two or three appointments so results build gradually.</p></div>
+    </div>
+    <p class="note" id="note"></p>
+  </div>
+</section>
+
+<script>
+{
+/* Base à la carte prices: change these and every package recalculates. */
+const P={toxUnit:12,dysportUnit:4.5,syringe:700,brazilian:65,legs:85,underarms:25,facial:125};
+const EXPIRES='December 31, 2027';
+const usd=n=>'$'+(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const monthlyValue=P.brazilian+P.legs+P.underarms+P.facial;
+const monthly=Math.round(monthlyValue*0.85);
+const touchUnits=40,touchValue=touchUnits*P.toxUnit,touch=Math.round(touchValue*0.9);
+const dysUnits=240,dysFree=20;
+
+const PKGS=[
+ {id:'quarter',name:'The Quarterly',tag:'The full routine',hero:true,
+  items:['3 monthly maintenance visits: full legs, Brazilian, underarms and a facial',`${touchUnits}-unit tox touch-up, 10% off on us`,'Paid up front, used over 3 months'],
+  value:monthlyValue*3+touchValue,pay:monthly*3+touch,fine:'Book your touch-up any time in the 3 months.'},
+ {id:'tox',name:'Tox Bank',tag:'Most popular',
+  items:['100 units of tox','Use across any visit, now or next year','Split between areas or appointments however you like'],
+  value:100*P.toxUnit,pay:900,unit:`${usd(9)} a unit instead of ${usd(P.toxUnit)}`,fine:`Units expire ${EXPIRES}.`},
+ {id:'filler',name:'Filler Lock-In',tag:'Best value filler',
+  items:['4 syringes at your locked-in rate','Treat across 2 to 3 sessions for a gradual, natural result'],
+  value:4*P.syringe,pay:Math.round(4*P.syringe*0.9),tiers:true,fine:'Sessions to be used within 12 months.'},
+ {id:'dysport',name:'Dysport Double-Up',
+  items:[`Bank 2 treatments (${dysUnits} units): some now, some next visit`,`Plus ${dysFree} complimentary units`],
+  value:(dysUnits+dysFree)*P.dysportUnit,pay:dysUnits*P.dysportUnit,fine:`${dysUnits+dysFree} units total. Expire ${EXPIRES}.`},
+ {id:'monthly',name:'Monthly Maintenance',per:'/mo',
+  items:['Full legs wax','Brazilian wax','Underarm wax','Your once-a-month facial'],
+  value:monthlyValue,pay:monthly,fine:'Billed monthly. One visit per month.'},
+ {id:'brazilian',name:'Brazilian Trio',
+  items:['Buy 2 Brazilians up front','Get the 3rd free'],
+  value:3*P.brazilian,pay:2*P.brazilian,fine:`Use all 3 by ${EXPIRES}.`}
+];
+
+const off=p=>Math.round((1-p.pay/p.value)*100);
+
+const fillerTiers=[
+ {ml:'1 syringe',n:1,d:0},{ml:'3 syringes',n:3,d:.05},{ml:'4 syringes',n:4,d:.10,pick:true}
+].map(t=>{const full=t.n*P.syringe,price=Math.round(full*(1-t.d));return `<tr class="${t.pick?'pick':''}"><td>${t.ml}${t.d?` (${Math.round(t.d*100)}% off)`:''}</td><td>${t.d?`<s>${usd(full)}</s>`:''}${usd(price)}</td></tr>`}).join('');
+
+const sorted=[...PKGS].sort((a,b)=>b.value-a.value);
+const max=sorted[0].value;
+document.getElementById('ladder').innerHTML=sorted.map(p=>`<div class="row"><b>${esc(p.name)}${p.per?' (monthly)':''}</b><div class="bar"><div class="track" style="width:${(p.value/max*62).toFixed(1)}%"><div class="fill" style="width:${(p.pay/p.value*100).toFixed(1)}%"></div></div><span class="amt"><b>${usd(p.pay)}</b><s>${usd(p.value)}</s><span class="save">save ${usd(p.value-p.pay)}</span></span></div></div>`).join('');
+
+document.getElementById('cards').innerHTML=PKGS.map(p=>`<article class="card${p.hero?' hero':''}" id="pkg-${p.id}">
+${p.tag?`<span class="tag">${esc(p.tag)}</span>`:''}
+<h3>${esc(p.name)}</h3>
+<ul>${p.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>
+${p.tiers?`<table class="tiers"><tbody>${fillerTiers}</tbody></table>`:''}
+<div class="price"><span class="now">${usd(p.pay)}${p.per?`<small>${p.per}</small>`:''}</span><span class="was">${usd(p.value)}${p.per||''}</span>
+<span class="off">You save ${usd(p.value-p.pay)}${p.per||''} (${off(p)}% off)</span></div>
+${p.unit?`<p class="fine">${esc(p.unit)}</p>`:''}<p class="fine">${esc(p.fine)}</p>
+</article>`).join('');
+
+document.getElementById('note').textContent=`Sample prices based on à la carte rates of ${usd(P.toxUnit)}/unit tox, ${usd(P.dysportUnit)}/unit Dysport, ${usd(P.syringe)}/syringe filler, ${usd(P.brazilian)} Brazilian, ${usd(P.legs)} full legs, ${usd(P.underarms)} underarms and ${usd(P.facial)} facial. Packages are non-transferable.`;
+}
+</script>
+</body>
+</html>
